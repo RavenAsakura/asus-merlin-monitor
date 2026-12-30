@@ -1,0 +1,893 @@
+{
+ "_comment": "Panel sizes and positions saved by the user in Grafana (dashboard versions 59 and 70, 2026-12-03; Radios / BSS and Noise Floor set to height 8 on request). Port new saves with tools/port_layout.py; deploy.sh refuses to deploy over an unported save. tools/build_dashboard.py applies them over the generated layout; each entry is checked against the panel's id, type and title so a renumbered panel fails the build instead of moving the wrong panel.",
+ "panels": {
+  "4": {
+   "title": "",
+   "type": "marcusolsson-dynamictext-panel",
+   "gridPos": {
+    "x": 14,
+    "y": 1,
+    "w": 9,
+    "h": 7
+   }
+  },
+  "6": {
+   "title": "",
+   "type": "marcusolsson-dynamictext-panel",
+   "gridPos": {
+    "x": 14,
+    "y": 8,
+    "w": 9,
+    "h": 5
+   }
+  },
+  "7": {
+   "title": "",
+   "type": "marcusolsson-dynamictext-panel",
+   "gridPos": {
+    "x": 5,
+    "y": 13,
+    "w": 18,
+    "h": 4
+   }
+  },
+  "8": {
+   "title": "Internet Activity",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 5,
+    "y": 17,
+    "w": 18,
+    "h": 7
+   }
+  },
+  "9": {
+   "title": "",
+   "type": "marcusolsson-dynamictext-panel",
+   "gridPos": {
+    "x": 0,
+    "y": 24,
+    "w": 23,
+    "h": 9
+   }
+  },
+  "10": {
+   "title": "Active Alerts",
+   "type": "alertlist",
+   "gridPos": {
+    "x": 0,
+    "y": 33,
+    "w": 23,
+    "h": 6
+   }
+  },
+  "17": {
+   "title": "Blocked by Pi-hole · 24h",
+   "type": "stat",
+   "gridPos": {
+    "x": 20,
+    "y": 40,
+    "w": 3,
+    "h": 4
+   }
+  },
+  "19": {
+   "title": "Throughput · $client",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 12,
+    "y": 44,
+    "w": 11,
+    "h": 9
+   }
+  },
+  "20": {
+   "title": "Signal · $client",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 0,
+    "y": 53,
+    "w": 23,
+    "h": 8
+   }
+  },
+  "21": {
+   "title": "Applications · 7 d (ASUS)",
+   "type": "bargauge",
+   "gridPos": {
+    "x": 0,
+    "y": 61,
+    "w": 7,
+    "h": 9
+   }
+  },
+  "22": {
+   "title": "Top domains · 24 h (Pi-hole)",
+   "type": "bargauge",
+   "gridPos": {
+    "x": 7,
+    "y": 61,
+    "w": 8,
+    "h": 9
+   }
+  },
+  "23": {
+   "title": "Top blocked · 24 h (Pi-hole)",
+   "type": "bargauge",
+   "gridPos": {
+    "x": 15,
+    "y": 61,
+    "w": 8,
+    "h": 9
+   }
+  },
+  "26": {
+   "title": "Upload by Client",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 12,
+    "y": 63,
+    "w": 11,
+    "h": 9
+   }
+  },
+  "28": {
+   "title": "Client Usage · selected period",
+   "type": "table",
+   "gridPos": {
+    "x": 12,
+    "y": 72,
+    "w": 11,
+    "h": 9
+   }
+  },
+  "30": {
+   "title": "Daily Traffic by Application · 30 d",
+   "type": "barchart",
+   "gridPos": {
+    "x": 0,
+    "y": 93,
+    "w": 23,
+    "h": 11
+   }
+  },
+  "31": {
+   "title": "Top Applications · 24 h",
+   "type": "bargauge",
+   "gridPos": {
+    "x": 0,
+    "y": 82,
+    "w": 8,
+    "h": 11
+   }
+  },
+  "32": {
+   "title": "Top Applications · 7 d",
+   "type": "bargauge",
+   "gridPos": {
+    "x": 8,
+    "y": 82,
+    "w": 8,
+    "h": 11
+   }
+  },
+  "33": {
+   "title": "Top Applications · 30 d",
+   "type": "bargauge",
+   "gridPos": {
+    "x": 16,
+    "y": 82,
+    "w": 7,
+    "h": 11
+   }
+  },
+  "39": {
+   "title": "WAN Details",
+   "type": "table",
+   "gridPos": {
+    "x": 16,
+    "y": 92,
+    "w": 7,
+    "h": 4
+   }
+  },
+  "42": {
+   "title": "Packet Loss",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 18,
+    "y": 96,
+    "w": 5,
+    "h": 8
+   }
+  },
+  "44": {
+   "title": "WAN Errors & Drops",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 12,
+    "y": 104,
+    "w": 11,
+    "h": 6
+   }
+  },
+  "47": {
+   "title": "Wired Ports · eth1",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 12,
+    "y": 111,
+    "w": 11,
+    "h": 8
+   }
+  },
+  "51": {
+   "title": "Clients over Time",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 16,
+    "y": 119,
+    "w": 7,
+    "h": 7
+   }
+  },
+  "53": {
+   "title": "",
+   "type": "marcusolsson-dynamictext-panel",
+   "gridPos": {
+    "x": 0,
+    "y": 127,
+    "w": 23,
+    "h": 10
+   }
+  },
+  "54": {
+   "title": "Radios",
+   "type": "table",
+   "gridPos": {
+    "x": 0,
+    "y": 137,
+    "w": 12,
+    "h": 8
+   }
+  },
+  "55": {
+   "title": "BSS / SSIDs",
+   "type": "table",
+   "gridPos": {
+    "x": 12,
+    "y": 137,
+    "w": 11,
+    "h": 8
+   }
+  },
+  "56": {
+   "title": "Channel Busy",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 0,
+    "y": 145,
+    "w": 8,
+    "h": 7
+   }
+  },
+  "57": {
+   "title": "Interference (OBSS + non-Wi-Fi)",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 8,
+    "y": 145,
+    "w": 8,
+    "h": 7
+   }
+  },
+  "58": {
+   "title": "Radio Temperature",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 16,
+    "y": 145,
+    "w": 7,
+    "h": 7
+   }
+  },
+  "59": {
+   "title": "Wi-Fi Throughput by Band",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 0,
+    "y": 152,
+    "w": 12,
+    "h": 8
+   }
+  },
+  "60": {
+   "title": "Wi-Fi Clients by Band",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 12,
+    "y": 152,
+    "w": 6,
+    "h": 8
+   }
+  },
+  "61": {
+   "title": "Noise Floor",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 18,
+    "y": 152,
+    "w": 5,
+    "h": 8
+   }
+  },
+  "68": {
+   "title": "Total Inventory",
+   "type": "stat",
+   "gridPos": {
+    "x": 20,
+    "y": 159,
+    "w": 3,
+    "h": 3
+   }
+  },
+  "71": {
+   "title": "New & Unnamed Devices · 24 h",
+   "type": "table",
+   "gridPos": {
+    "x": 4,
+    "y": 162,
+    "w": 19,
+    "h": 6
+   }
+  },
+  "72": {
+   "title": "Clients",
+   "type": "table",
+   "gridPos": {
+    "x": 0,
+    "y": 168,
+    "w": 23,
+    "h": 10
+   }
+  },
+  "74": {
+   "title": "networkmap Registry",
+   "type": "table",
+   "gridPos": {
+    "x": 12,
+    "y": 178,
+    "w": 11,
+    "h": 8
+   }
+  },
+  "77": {
+   "title": "Traffic by Segment · from clients",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 12,
+    "y": 187,
+    "w": 11,
+    "h": 8
+   }
+  },
+  "79": {
+   "title": "Wi-Fi Client Upload",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 12,
+    "y": 195,
+    "w": 11,
+    "h": 9
+   }
+  },
+  "80": {
+   "title": "Top Clients · selected period",
+   "type": "bargauge",
+   "gridPos": {
+    "x": 0,
+    "y": 204,
+    "w": 23,
+    "h": 7
+   }
+  },
+  "82": {
+   "title": "CPU",
+   "type": "gauge",
+   "gridPos": {
+    "x": 0,
+    "y": 213,
+    "w": 4,
+    "h": 6
+   }
+  },
+  "83": {
+   "title": "Memory",
+   "type": "gauge",
+   "gridPos": {
+    "x": 4,
+    "y": 213,
+    "w": 4,
+    "h": 6
+   }
+  },
+  "84": {
+   "title": "USB Storage",
+   "type": "gauge",
+   "gridPos": {
+    "x": 8,
+    "y": 213,
+    "w": 4,
+    "h": 6
+   }
+  },
+  "85": {
+   "title": "Swap",
+   "type": "gauge",
+   "gridPos": {
+    "x": 12,
+    "y": 213,
+    "w": 4,
+    "h": 6
+   }
+  },
+  "86": {
+   "title": "Collector Age",
+   "type": "stat",
+   "gridPos": {
+    "x": 16,
+    "y": 213,
+    "w": 4,
+    "h": 3
+   }
+  },
+  "87": {
+   "title": "Failed Sources",
+   "type": "stat",
+   "gridPos": {
+    "x": 20,
+    "y": 213,
+    "w": 3,
+    "h": 3
+   }
+  },
+  "88": {
+   "title": "Collector Duration",
+   "type": "stat",
+   "gridPos": {
+    "x": 16,
+    "y": 216,
+    "w": 4,
+    "h": 3
+   }
+  },
+  "89": {
+   "title": "Load (1m)",
+   "type": "stat",
+   "gridPos": {
+    "x": 20,
+    "y": 216,
+    "w": 3,
+    "h": 3
+   }
+  },
+  "90": {
+   "title": "CPU per Core",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 0,
+    "y": 219,
+    "w": 8,
+    "h": 10
+   }
+  },
+  "91": {
+   "title": "Memory",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 8,
+    "y": 219,
+    "w": 8,
+    "h": 10
+   }
+  },
+  "92": {
+   "title": "Temperatures",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 16,
+    "y": 219,
+    "w": 7,
+    "h": 10
+   }
+  },
+  "93": {
+   "title": "Load Average",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 0,
+    "y": 229,
+    "w": 8,
+    "h": 12
+   }
+  },
+  "94": {
+   "title": "Collector Sources",
+   "type": "state-timeline",
+   "gridPos": {
+    "x": 8,
+    "y": 229,
+    "w": 15,
+    "h": 12
+   }
+  },
+  "95": {
+   "title": "Connections Monitoring",
+   "type": "row",
+   "gridPos": {
+    "x": 0,
+    "y": 212,
+    "w": 24,
+    "h": 1
+   }
+  },
+  "96": {
+   "title": "Conntrack Usage",
+   "type": "gauge",
+   "gridPos": {
+    "x": 0,
+    "y": 233,
+    "w": 5,
+    "h": 7
+   }
+  },
+  "97": {
+   "title": "Active Connections",
+   "type": "stat",
+   "gridPos": {
+    "x": 5,
+    "y": 233,
+    "w": 5,
+    "h": 7
+   }
+  },
+  "98": {
+   "title": "Connections by Protocol",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 10,
+    "y": 233,
+    "w": 13,
+    "h": 7
+   }
+  },
+  "99": {
+   "title": "Connections by Client",
+   "type": "bargauge",
+   "gridPos": {
+    "x": 0,
+    "y": 240,
+    "w": 10,
+    "h": 8
+   }
+  },
+  "100": {
+   "title": "TCP States",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 10,
+    "y": 240,
+    "w": 13,
+    "h": 8
+   }
+  },
+  "101": {
+   "title": "Historical Traffic",
+   "type": "row",
+   "gridPos": {
+    "x": 0,
+    "y": 213,
+    "w": 24,
+    "h": 1
+   }
+  },
+  "102": {
+   "title": "Daily WAN Traffic · RSTATS",
+   "type": "barchart",
+   "gridPos": {
+    "x": 0,
+    "y": 214,
+    "w": 16,
+    "h": 9
+   }
+  },
+  "103": {
+   "title": "Monthly WAN Traffic · RSTATS",
+   "type": "barchart",
+   "gridPos": {
+    "x": 16,
+    "y": 214,
+    "w": 7,
+    "h": 9
+   }
+  },
+  "104": {
+   "title": "Today",
+   "type": "stat",
+   "gridPos": {
+    "x": 0,
+    "y": 223,
+    "w": 4,
+    "h": 4
+   }
+  },
+  "105": {
+   "title": "Last 7 days",
+   "type": "stat",
+   "gridPos": {
+    "x": 4,
+    "y": 223,
+    "w": 4,
+    "h": 4
+   }
+  },
+  "106": {
+   "title": "Last 30 days",
+   "type": "stat",
+   "gridPos": {
+    "x": 8,
+    "y": 223,
+    "w": 4,
+    "h": 4
+   }
+  },
+  "107": {
+   "title": "Daily WAN Volume · Prometheus",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 12,
+    "y": 223,
+    "w": 11,
+    "h": 8
+   }
+  },
+  "108": {
+   "title": "WAN Throughput · long range",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 0,
+    "y": 227,
+    "w": 12,
+    "h": 4
+   }
+  },
+  "109": {
+   "title": "This month",
+   "type": "stat",
+   "gridPos": {
+    "x": 0,
+    "y": 231,
+    "w": 4,
+    "h": 4
+   }
+  },
+  "110": {
+   "title": "Projected this month",
+   "type": "stat",
+   "gridPos": {
+    "x": 4,
+    "y": 231,
+    "w": 4,
+    "h": 4
+   }
+  },
+  "111": {
+   "title": "Last month",
+   "type": "stat",
+   "gridPos": {
+    "x": 8,
+    "y": 231,
+    "w": 4,
+    "h": 4
+   }
+  },
+  "112": {
+   "title": "Daily average · this month",
+   "type": "stat",
+   "gridPos": {
+    "x": 0,
+    "y": 235,
+    "w": 6,
+    "h": 4
+   }
+  },
+  "113": {
+   "title": "Projected vs last month",
+   "type": "stat",
+   "gridPos": {
+    "x": 6,
+    "y": 235,
+    "w": 6,
+    "h": 4
+   }
+  },
+  "114": {
+   "title": "Clients · this month",
+   "type": "bargauge",
+   "gridPos": {
+    "x": 12,
+    "y": 231,
+    "w": 11,
+    "h": 7
+   }
+  },
+  "115": {
+   "title": "Interface Statistics",
+   "type": "row",
+   "gridPos": {
+    "x": 0,
+    "y": 239,
+    "w": 24,
+    "h": 1
+   }
+  },
+  "116": {
+   "title": "Interfaces",
+   "type": "table",
+   "gridPos": {
+    "x": 0,
+    "y": 275,
+    "w": 23,
+    "h": 10
+   }
+  },
+  "117": {
+   "title": "Selected Interfaces · RX",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 0,
+    "y": 285,
+    "w": 12,
+    "h": 8
+   }
+  },
+  "118": {
+   "title": "Selected Interfaces · TX",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 12,
+    "y": 285,
+    "w": 11,
+    "h": 8
+   }
+  },
+  "119": {
+   "title": "Selected Interfaces · Packets",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 0,
+    "y": 293,
+    "w": 12,
+    "h": 8
+   }
+  },
+  "120": {
+   "title": "Selected Interfaces · Errors & Drops",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 12,
+    "y": 293,
+    "w": 11,
+    "h": 8
+   }
+  },
+  "134": {
+   "title": "",
+   "type": "marcusolsson-dynamictext-panel",
+   "gridPos": {
+    "x": 0,
+    "y": 320,
+    "w": 14,
+    "h": 15
+   }
+  },
+  "135": {
+   "title": "Speedtest Results · 30 days",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 14,
+    "y": 320,
+    "w": 10,
+    "h": 7
+   }
+  },
+  "136": {
+   "title": "Speedtest Latency · 30 days",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 14,
+    "y": 327,
+    "w": 10,
+    "h": 8
+   }
+  },
+  "170": {
+   "title": "Nightly Backup Size",
+   "type": "stat",
+   "gridPos": {
+    "x": 4,
+    "y": 10,
+    "w": 4,
+    "h": 4
+   }
+  },
+  "171": {
+   "title": "Last Weekly Image",
+   "type": "stat",
+   "gridPos": {
+    "x": 8,
+    "y": 10,
+    "w": 4,
+    "h": 4
+   }
+  },
+  "172": {
+   "title": "Weekly Image Size",
+   "type": "stat",
+   "gridPos": {
+    "x": 12,
+    "y": 10,
+    "w": 4,
+    "h": 4
+   }
+  },
+  "173": {
+   "title": "Backups on USB",
+   "type": "stat",
+   "gridPos": {
+    "x": 16,
+    "y": 10,
+    "w": 4,
+    "h": 4
+   }
+  },
+  "174": {
+   "title": "Last Backup Run",
+   "type": "stat",
+   "gridPos": {
+    "x": 20,
+    "y": 10,
+    "w": 3,
+    "h": 4
+   }
+  },
+  "177": {
+   "title": "Entware Updates",
+   "type": "table",
+   "gridPos": {
+    "x": 0,
+    "y": 4,
+    "w": 23,
+    "h": 6
+   }
+  }
+ },
+ "row_order": [
+  "Disk Health",
+  "WAN Monitoring · eth0",
+  "Connected Clients",
+  "Bandwidth by Client & Application",
+  "Wireless Monitoring",
+  "System Monitoring",
+  "Wi-Fi Events & Security",
+  "DNS · Pi-hole",
+  "Network Traffic",
+  "Historical Traffic",
+  "Speedtest",
+  "LAN Monitoring · br0 / br57",
+  "Application History · ASUS Traffic Analyzer",
+  "Connections Monitoring",
+  "Router & Monitoring Health",
+  "Interface Statistics"
+ ]
+}

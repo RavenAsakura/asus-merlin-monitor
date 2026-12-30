@@ -1,0 +1,74 @@
+{
+ "json_format_version": [
+  1,
+  0
+ ],
+ "device": {
+  "name": "/dev/sda",
+  "type": "sntrealtek",
+  "protocol": "NVMe"
+ },
+ "model_name": "KINGSTON SNV2S500G",
+ "firmware_version": "ELFKAN.2",
+ "nvme_total_capacity": 500107862016,
+ "nvme_unallocated_capacity": 0,
+ "nvme_controller_id": 0,
+ "nvme_version": {
+  "string": "1.4",
+  "value": 66560
+ },
+ "nvme_number_of_namespaces": 1,
+ "user_capacity": {
+  "blocks": 976773168,
+  "bytes": 500107862016
+ },
+ "logical_block_size": 512,
+ "smart_support": {
+  "available": true,
+  "enabled": true
+ },
+ "smart_status": {
+  "passed": true,
+  "nvme": {
+   "value": 0
+  }
+ },
+ "nvme_smart_health_information_log": {
+  "nsid": -1,
+  "critical_warning": 0,
+  "temperature": 46,
+  "available_spare": 100,
+  "available_spare_threshold": 10,
+  "percentage_used": 2,
+  "data_units_read": 58343452,
+  "data_units_written": 31678780,
+  "host_reads": 970377569,
+  "host_writes": 534220883,
+  "controller_busy_time": 16996,
+  "power_cycles": 920,
+  "power_on_hours": 2478,
+  "unsafe_shutdowns": 311,
+  "media_errors": 0,
+  "num_err_log_entries": 13975,
+  "warning_temp_time": 0,
+  "critical_comp_time": 0,
+  "temperature_sensors": [
+   null,
+   64
+  ]
+ },
+ "temperature": {
+  "current": 46
+ },
+ "spare_available": {
+  "current_percent": 100,
+  "threshold_percent": 10
+ },
+ "endurance_used": {
+  "current_percent": 2
+ },
+ "power_cycle_count": 920,
+ "power_on_time": {
+  "hours": 2478
+ }
+}

@@ -1,0 +1,62 @@
+[VER 8] STA 6A:A1:B4:9C:FF:32:
+	 chanspec 44/80 (0xe22a)
+	 aid:22 
+	 rateset [ 6 9 12 18 24 36 48 54 ]
+	 idle 0 seconds
+	 in network 3627 seconds
+	 state: AUTHENTICATED ASSOCIATED AUTHORIZED
+	 connection: SECURED
+	 auth: WPA3-SAE
+	 crypto: AES_CCM
+	 flags 0x11e03b: BRCM WME N_CAP VHT_CAP AMPDU AMSDU
+	 flags2 0x0:
+	 HT caps 0x6f: LDPC 40MHz SGI20 SGI40
+	 VHT caps 0x43: LDPC SGI80 SU-BFE
+	 tx total pkts: 1002526
+	 tx total bytes: 1405955635
+	 tx ucast pkts: 996312
+	 tx ucast bytes: 1405255186
+	 tx mcast/bcast pkts: 6214
+	 tx mcast/bcast bytes: 700449
+	 tx failures: 469
+	 rx data pkts: 412342
+	 rx data bytes: 56205212
+	 rx data dur: 0
+	 rx ucast pkts: 410885
+	 rx ucast bytes: 55832367
+	 rx mcast/bcast pkts: 1457
+	 rx mcast/bcast bytes: 372845
+	 rate of last tx pkt: 585000 kbps - 195000 kbps
+	 rate of last rx pkt: 175500 kbps
+	 median tx rate: 0 kbps
+	 median rx rate: 0 kbps
+	 rx decrypt succeeds: 379912
+	 rx decrypt failures: 0
+	 tx data pkts retried: 0
+	 per antenna rssi of last rx data frame: -74 -72 0 0
+	 per antenna average rssi of rx data frames: -74 -72 0 0
+	 per antenna noise floor: -93 -92 0 0
+	 tx total pkts sent: 996944
+	 tx pkts retries: 18958
+	 tx pkts retry exhausted: 467
+	 rx total pkts retried: 276
+	 tx acked pkts: 996477
+MCS SET : [ 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 ]
+VHT SET : 0x1 1x1 2x1 3x1 4x1 5x1 6x1 7x1 8x1 9x1 
+        : 0x2 1x2 2x2 3x2 4x2 5x2 6x2 7x2 8x2 9x2 
+smoothed rssi: -72
+tx nrate
+vht mcs 6 Nss 2 Tx Exp 0 bw80 ldpc sgi auto
+rx nrate
+vht mcs 4 Nss 1 Tx Exp 0 bw80 ldpc auto
+wnm
+0x1:  BSS-Transition
+VENDOR OUI VALUE[0] 00:17:F2 
+VENDOR OUI VALUE[1] 00:90:4C 
+VENDOR OUI VALUE[2] 00:10:18 
+VENDOR OUI VALUE[3] 00:50:F2 
+link bandwidth = 80 MHZ 
+Max Rate = 866 Mbps
+RRM capability = 0x10830  Beacon_Passive Beacon_Active Statistics_Measurement AP_Channel_Report
+Frequency Bands Supported: 5G 
+eml capabilities : 0x0

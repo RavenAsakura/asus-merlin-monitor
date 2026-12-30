@@ -1,0 +1,48 @@
+RESTAURAR EL ROUTER Y EL MONITOREO (ASUS RT-BE92U, Merlin, Entware en USB)
+==========================================================================
+
+Carpeta de copias: /tmp/mnt/asus/asus-backups (en el USB)
+  daily/   asus-daily-AAAAMMDD-HHMMSS.tar.gz   cada noche a las 00:00, se guardan 14
+           configuracion y datos: /opt/etc (sin las bases grandes de Pi-hole), /opt/var/lib (sin Prometheus),
+           grafana.db (copia consistente), scripts del monitoreo, /jffs (sin syslog), Pi-hole Teleporter,
+           ajustes del router (meta/nvram.cfg) y metadatos (meta/info.txt, meta/opkg-installed.txt)
+  system/  asus-system-AAAAMMDD-HHMMSS.tar.gz  cada domingo a las 00:00, se guardan 2
+           la carpeta Entware completa con los mismos programas y versiones, historial de Prometheus,
+           y aparte *.pihole-FTL.db.gz (historial de consultas de Pi-hole)
+Cada archivo tiene su .sha256. Las copias contienen contrasenas: no las compartas.
+
+Comandos (en el router, por SSH):
+  sh /tmp/mnt/asus/asus-backups/asus_restore.sh --list
+  sh /tmp/mnt/asus/asus-backups/asus_restore.sh --check daily/asus-daily-....tar.gz
+  sh /tmp/mnt/asus/asus-backups/asus_restore.sh daily/asus-daily-....tar.gz --root /tmp/mnt/asus/prueba   (prueba, no toca nada)
+
+
+A) ALGO SE ROMPIO PERO EL USB FUNCIONA (configuracion borrada, Grafana o Pi-hole danados, un cambio que salio mal)
+   1. Elegir la copia diaria anterior al problema (--list).
+   2. sh asus_restore.sh daily/asus-daily-XXXX.tar.gz --yes
+      Detiene los servicios de Entware, repone /opt (configuracion, Grafana, Pi-hole, collector), importa el
+      Teleporter de Pi-hole, regenera las listas (pihole -g) y arranca todo de nuevo.
+      Anadir --with-jffs para reponer tambien /jffs (scripts de arranque, amtm).
+   3. Si fallan los programas (binarios danados): anadir --system system/asus-system-XXXX.tar.gz
+
+
+B) EL USB MURIO (USB nuevo)
+   0. Antes: tener una copia de la carpeta asus-backups fuera del USB (en el PC).
+   1. Conectar el USB nuevo y formatearlo con amtm (opcion fd), sistema ext4, CON LA MISMA ETIQUETA que el
+      anterior: "asus" (ver usb_label en meta/info.txt). Asi la ruta vuelve a ser /tmp/mnt/asus.
+   2. Copiar la carpeta asus-backups del PC al USB nuevo (por ejemplo con scp a /tmp/mnt/asus/asus-backups).
+   3. sh /tmp/mnt/asus/asus-backups/asus_restore.sh daily/asus-daily-XXXX.tar.gz \
+         --system system/asus-system-YYYY.tar.gz --with-jffs --yes
+      Descomprime Entware en /tmp/mnt/asus/entware, repone la configuracion y los datos, enlaza /opt y arranca
+      los servicios. No hace falta reinstalar Entware ni los paquetes.
+   4. Recrear el swap con amtm (opcion sw) si se quiere (el archivo de swap no se copia).
+   5. Reiniciar el router y comprobar: Grafana en http://10.0.0.2:3000, Pi-hole en http://10.0.0.3:8080,
+      cru l (tareas asus_exporter, asus_backup...).
+
+
+C) EL ROUTER SE RESETEO (ajustes de fabrica) o se cambio por otro del MISMO modelo
+   1. Extraer los ajustes: tar -xzf daily/asus-daily-XXXX.tar.gz meta/nvram.cfg
+   2. Cargar meta/nvram.cfg desde la web del router: Administracion > Restaurar/Guardar/Cargar configuracion.
+      Solo en el mismo modelo y con un firmware igual o muy parecido (ver firmware en meta/info.txt).
+      El script de restauracion NUNCA aplica este archivo por su cuenta.
+   3. Activar JFFS y scripts personalizados, luego seguir con A) o B) con --with-jffs.

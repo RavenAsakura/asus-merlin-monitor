@@ -1,0 +1,46 @@
+# /opt/etc/asus_exporter.conf - optional overrides for /opt/bin/asus_exporter.py
+# Every key is optional; defaults are shown.
+[main]
+# output_dir = /opt/var/lib/node_exporter/textfile
+# output_file = asus_router.prom
+# log_file = /opt/var/log/asus_exporter.log
+# log_level = WARNING
+
+# A networkmap entry counts as "recent" when its ts is within this many seconds.
+# recent_threshold_seconds = 300
+
+# ICMP probes, name=target; "gateway" resolves to NVRAM wan0_gateway.
+# ping_enabled = yes
+# ping_targets = gateway=gateway,cloudflare=1.1.1.1,google=8.8.8.8
+# ping_count = 3
+# ping_timeout_seconds = 1
+
+# Conntrack per-protocol / per-client breakdown (skipped above max lines).
+# conntrack_enabled = yes
+# conntrack_max_lines = 200000
+
+# rstats_enabled = yes
+# rstats_files = /var/lib/misc/rstats-history.gz,/tmp/mnt/asus/logs/tomato_rstats_*.gz
+
+# Cardinality guard for per-client series.
+# max_clients = 256
+# command_timeout_seconds = 5
+
+# ASUS Traffic Analyzer (dnsqd). Requires Traffic Analyzer > Statistic enabled in the web UI.
+# app_traffic_enabled = yes
+# app_traffic_file = /tmp/bw_mon_trf.json
+# app_traffic_max_age_seconds = 300
+# app_traffic_max_series = 400
+# app_traffic_keepalive = yes
+# app_traffic_keepalive_pidfile = /var/run/dns_dpi_check.pid
+# Names for destinations without DNS (VPN endpoints...), "IP=Label" pairs separated by commas.
+# service_ip_labels = 198.51.100.7=Work VPN
+
+# Speed test (sidebar "Run test" button). asus_speedtest.py listens on the LAN IP only and accepts
+# POST /run only from these Grafana origins (comma separated; empty = http://<each br0 IP or router name>:3000).
+# speedtest_port = 9620
+# speedtest_origins = http://10.0.0.2:3000
+# speedtest_cooldown_seconds = 120
+# Latency under load (bufferbloat) during dashboard tests: host pinged every 0.25 s while the test runs
+# (empty = off). Grade by extra latency: A+ < 5 ms, A < 30, B < 60, C < 200, D < 400, F above.
+# speedtest_bufferbloat_target = 1.1.1.1

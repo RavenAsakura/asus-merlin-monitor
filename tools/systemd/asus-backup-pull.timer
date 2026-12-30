@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily copy of the ASUS router backups to this PC (after the router's 00:00 backup)
+
+[Timer]
+OnCalendar=*-*-* 01:30:00
+# PC off at 01:30: runs at the next start-up / login instead.
+Persistent=true
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target

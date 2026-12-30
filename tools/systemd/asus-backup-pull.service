@@ -1,0 +1,15 @@
+[Unit]
+Description=Copy the ASUS router backups to this PC
+Wants=network-online.target
+After=network-online.target
+# A failed copy (router rebooting, PC offline) is retried every 30 min, at most 4 runs in 3 h.
+StartLimitIntervalSec=3h
+StartLimitBurst=4
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/asus-merlin-monitor/tools/pull_backups.py
+Nice=10
+IOSchedulingClass=idle
+Restart=on-failure
+RestartSec=30min

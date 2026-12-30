@@ -1,0 +1,22 @@
+# DNS over TLS for Pi-hole (asus-monitor): Pi-hole's upstream is 127.0.0.1#5453, stubby forwards every query to
+# Quad9 over TLS (port 853), so the ISP no longer sees the names looked up. DNSSEC is validated by Pi-hole.
+# Quad9 (2026-12-03): 9 ms round trip from this connection vs 39 ms for Cloudflare; non-profit; also refuses known
+# malware/phishing domains. Back to Cloudflare: 1.1.1.1 / 1.0.0.1 with tls_auth_name "cloudflare-dns.com".
+# Uses the firmware's stubby binary; separate from the firmware's own DNS-over-TLS feature (dnspriv), which stays off.
+resolution_type: GETDNS_RESOLUTION_STUB
+dns_transport_list:
+  - GETDNS_TRANSPORT_TLS
+tls_authentication: GETDNS_AUTHENTICATION_REQUIRED
+tls_query_padding_blocksize: 128
+edns_client_subnet_private: 1
+round_robin_upstreams: 1
+idle_timeout: 9000
+timeout: 3000
+tls_ca_file: "/etc/ssl/certs/ca-certificates.crt"
+listen_addresses:
+  - 127.0.0.1@5453
+upstream_recursive_servers:
+  - address_data: 9.9.9.9
+    tls_auth_name: "dns.quad9.net"
+  - address_data: 149.112.112.112
+    tls_auth_name: "dns.quad9.net"

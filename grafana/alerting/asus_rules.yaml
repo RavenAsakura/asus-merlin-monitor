@@ -1,0 +1,1148 @@
+# Alert rules for the ASUS RT-BE92U monitoring stack (provisioned; Grafana reads them at start-up).
+# Notifications use the default contact point until one is configured.
+# Two groups: what can change within a minute is evaluated every minute; slow signals (disk space, SSD health,
+# temperatures, firmware, backups, collector sources) every 5 minutes. Each evaluation saves every alert state to
+# grafana.db, the biggest writer on the SSD (2026-12-14).
+{
+  "apiVersion": 1,
+  "groups": [
+    {
+      "orgId": 1,
+      "name": "asus-router",
+      "folder": "ASUS",
+      "interval": "1m",
+      "rules": [
+        {
+          "uid": "asus-internet-down",
+          "title": "Internet down",
+          "condition": "C",
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "asus-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "max(asus_router_ping_up{name!=\"gateway\"})",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200
+              }
+            },
+            {
+              "refId": "B",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "B",
+                "type": "reduce",
+                "expression": "A",
+                "reducer": "last",
+                "settings": {
+                  "mode": "dropNN"
+                }
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "B",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "lt",
+                      "params": [
+                        1
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "noDataState": "OK",
+          "execErrState": "Error",
+          "for": "2m",
+          "labels": {
+            "severity": "critical",
+            "service": "asus-router"
+          },
+          "annotations": {
+            "summary": "No reply from Google or Cloudflare",
+            "description": "ICMP to 8.8.8.8 and 1.1.1.1 failed for 2 minutes."
+          },
+          "isPaused": false
+        },
+        {
+          "uid": "asus-wan-disconnected",
+          "title": "WAN disconnected",
+          "condition": "C",
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "asus-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "max(asus_router_wan_connected)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200
+              }
+            },
+            {
+              "refId": "B",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "B",
+                "type": "reduce",
+                "expression": "A",
+                "reducer": "last",
+                "settings": {
+                  "mode": "dropNN"
+                }
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "B",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "lt",
+                      "params": [
+                        1
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "noDataState": "OK",
+          "execErrState": "Error",
+          "for": "2m",
+          "labels": {
+            "severity": "critical",
+            "service": "asus-router"
+          },
+          "annotations": {
+            "summary": "The router reports the WAN as disconnected",
+            "description": "wan0 state is not connected (nvram wan0_state_t)."
+          },
+          "isPaused": false
+        },
+        {
+          "uid": "asus-collector-stale",
+          "title": "Monitoring collector stopped",
+          "condition": "C",
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "asus-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "time() - max(asus_router_collector_last_success_timestamp_seconds)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200
+              }
+            },
+            {
+              "refId": "B",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "B",
+                "type": "reduce",
+                "expression": "A",
+                "reducer": "last",
+                "settings": {
+                  "mode": "dropNN"
+                }
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "B",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [
+                        300
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "noDataState": "Alerting",
+          "execErrState": "Error",
+          "for": "2m",
+          "labels": {
+            "severity": "warning",
+            "service": "asus-router"
+          },
+          "annotations": {
+            "summary": "asus_exporter.py has not written metrics for 5 minutes",
+            "description": "Check the cru job (cru l) and /opt/var/log/asus_exporter.log."
+          },
+          "isPaused": false
+        },
+        {
+          "uid": "asus-high-latency",
+          "title": "High Internet latency",
+          "condition": "C",
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "asus-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "max(asus_router_ping_rtt_seconds{name=~\"google|cloudflare\"})",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200
+              }
+            },
+            {
+              "refId": "B",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "B",
+                "type": "reduce",
+                "expression": "A",
+                "reducer": "last",
+                "settings": {
+                  "mode": "dropNN"
+                }
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "B",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [
+                        0.15
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "noDataState": "OK",
+          "execErrState": "Error",
+          "for": "10m",
+          "labels": {
+            "severity": "warning",
+            "service": "asus-router"
+          },
+          "annotations": {
+            "summary": "Latency above 150 ms for 10 minutes",
+            "description": "Usual latency is about 40 ms."
+          },
+          "isPaused": false
+        },
+        {
+          "uid": "asus-new-device",
+          "title": "New device on the network",
+          "condition": "C",
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "asus-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "asus_router_client_new_info and on(mac) ((time() - asus_router_client_first_seen_timestamp_seconds) < 1800)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200
+              }
+            },
+            {
+              "refId": "B",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "B",
+                "type": "reduce",
+                "expression": "A",
+                "reducer": "last",
+                "settings": {
+                  "mode": "dropNN"
+                }
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "B",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [
+                        0
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "noDataState": "OK",
+          "execErrState": "Error",
+          "for": "0s",
+          "labels": {
+            "severity": "info",
+            "service": "asus-router"
+          },
+          "annotations": {
+            "summary": "New device: {{ $labels.name }} ({{ $labels.mac }}) on {{ $labels.connection }}",
+            "description": "IP {{ $labels.ip }} · {{ $labels.connection }} · network {{ $labels.network }}\nOS: {{ $labels.os }}{{ if $labels.os_source }} ({{ $labels.os_source }}){{ end }}{{ if $labels.device_type }} · type {{ $labels.device_type }}{{ end }}\nVendor: {{ $labels.vendor }}{{ if $labels.dhcp_class }} · DHCP class {{ $labels.dhcp_class }}{{ end }}\nOpen ports: {{ if $labels.open_ports }}{{ $labels.open_ports }}{{ else }}none found{{ end }} (nmap: {{ $labels.scan }})"
+          },
+          "isPaused": false
+        },
+        {
+          "uid": "asus-dns-flood",
+          "title": "DNS flood from a device",
+          "condition": "C",
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "asus-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "asus_router_pihole_client_queries_5m",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200
+              }
+            },
+            {
+              "refId": "B",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "B",
+                "type": "reduce",
+                "expression": "A",
+                "reducer": "last",
+                "settings": {
+                  "mode": "dropNN"
+                }
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "B",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [
+                        1200
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "noDataState": "OK",
+          "execErrState": "Error",
+          "for": "0s",
+          "labels": {
+            "severity": "warning",
+            "service": "asus-router"
+          },
+          "annotations": {
+            "summary": "DNS flood: {{ $labels.name }} ({{ $labels.client_ip }}) made {{ $values.B.Value }} queries in 5 minutes",
+            "description": "Normal maximum here is ~750 queries in 5 minutes (iPhone, 2026-12). Pi-hole rate-limits a device above 500 queries per minute (dns.rateLimit). Typical cause: an app retrying a blocked domain in a loop (see the Pi-hole Query Log for this client)."
+          },
+          "isPaused": false
+        },
+        {
+          "uid": "asus-pihole-down",
+          "title": "Pi-hole not filtering",
+          "condition": "C",
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "asus-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "min(up{job=\"pihole_nbx3\"} * on() group_left() max(pihole_blocking_enabled))",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200
+              }
+            },
+            {
+              "refId": "B",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "B",
+                "type": "reduce",
+                "expression": "A",
+                "reducer": "last",
+                "settings": {
+                  "mode": "dropNN"
+                }
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "B",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "lt",
+                      "params": [
+                        1
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "noDataState": "Alerting",
+          "execErrState": "Error",
+          "for": "5m",
+          "labels": {
+            "severity": "critical",
+            "service": "asus-router"
+          },
+          "annotations": {
+            "summary": "Pi-hole is down or blocking is disabled",
+            "description": "Exporter down or pihole_blocking_enabled = 0."
+          },
+          "isPaused": false
+        },
+        {
+          "uid": "asus-router-memory-low",
+          "title": "Router memory low",
+          "condition": "C",
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "asus-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "min(node_memory_MemAvailable_bytes)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200
+              }
+            },
+            {
+              "refId": "B",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "B",
+                "type": "reduce",
+                "expression": "A",
+                "reducer": "last",
+                "settings": {
+                  "mode": "dropNN"
+                }
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "B",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "lt",
+                      "params": [
+                        100000000
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "noDataState": "OK",
+          "execErrState": "Error",
+          "for": "10m",
+          "labels": {
+            "severity": "warning",
+            "service": "asus-router"
+          },
+          "annotations": {
+            "summary": "Less than 100 MB of RAM available on the router for 10 minutes (Grafana, Prometheus and Pi-hole share 1 GB)",
+            "description": ""
+          },
+          "isPaused": false
+        },
+        {
+          "uid": "asus-ssh-failed-logins",
+          "title": "Router login failures",
+          "condition": "C",
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "asus-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "sum(increase(asus_router_logins_total{result=\"failed\"}[15m])) or vector(0)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200
+              }
+            },
+            {
+              "refId": "B",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "B",
+                "type": "reduce",
+                "expression": "A",
+                "reducer": "last",
+                "settings": {
+                  "mode": "dropNN"
+                }
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "B",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [
+                        0
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "noDataState": "OK",
+          "execErrState": "Error",
+          "for": "0s",
+          "labels": {
+            "severity": "warning",
+            "service": "asus-router"
+          },
+          "annotations": {
+            "summary": "Failed SSH or web UI logins to the router in the last 15 minutes (see Wi-Fi Events & Security)",
+            "description": ""
+          },
+          "isPaused": false
+        }
+      ]
+    },
+    {
+      "orgId": 1,
+      "name": "asus-router-slow",
+      "folder": "ASUS",
+      "interval": "5m",
+      "rules": [
+        {
+          "uid": "asus-collector-source",
+          "title": "Collector source failing",
+          "condition": "C",
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "asus-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "min by (source) (asus_router_collector_source_up)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200
+              }
+            },
+            {
+              "refId": "B",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "B",
+                "type": "reduce",
+                "expression": "A",
+                "reducer": "last",
+                "settings": {
+                  "mode": "dropNN"
+                }
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "B",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "lt",
+                      "params": [
+                        1
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "noDataState": "OK",
+          "execErrState": "Error",
+          "for": "15m",
+          "labels": {
+            "severity": "warning",
+            "service": "asus-router"
+          },
+          "annotations": {
+            "summary": "Collector source {{ $labels.source }} failing for 15 minutes",
+            "description": "See /opt/var/log/asus_exporter.log."
+          },
+          "isPaused": false
+        },
+        {
+          "uid": "asus-usb-disk-low",
+          "title": "USB disk almost full",
+          "condition": "C",
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "asus-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "min(node_filesystem_avail_bytes{mountpoint=\"/tmp/mnt/asus\"} / node_filesystem_size_bytes{mountpoint=\"/tmp/mnt/asus\"})",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200
+              }
+            },
+            {
+              "refId": "B",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "B",
+                "type": "reduce",
+                "expression": "A",
+                "reducer": "last",
+                "settings": {
+                  "mode": "dropNN"
+                }
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "B",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "lt",
+                      "params": [
+                        0.1
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "noDataState": "OK",
+          "execErrState": "Error",
+          "for": "30m",
+          "labels": {
+            "severity": "warning",
+            "service": "asus-router"
+          },
+          "annotations": {
+            "summary": "Less than 10 % free on the USB disk (Entware, Prometheus, Grafana)",
+            "description": ""
+          },
+          "isPaused": false
+        },
+        {
+          "uid": "asus-ssd-health",
+          "title": "SSD health problem",
+          "condition": "C",
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "asus-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "(sum(1 - asus_router_usb_smart_passed) or vector(0)) + (sum(asus_router_usb_disk_critical_warning > bool 0) or vector(0)) + (sum(asus_router_usb_disk_available_spare_percent <= bool asus_router_usb_disk_available_spare_threshold_percent) or vector(0)) + (sum(increase(asus_router_usb_disk_media_errors_total[6h]) > bool 0) or vector(0))",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200
+              }
+            },
+            {
+              "refId": "B",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "B",
+                "type": "reduce",
+                "expression": "A",
+                "reducer": "last",
+                "settings": {
+                  "mode": "dropNN"
+                }
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "B",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [
+                        0
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "noDataState": "OK",
+          "execErrState": "Error",
+          "for": "0s",
+          "labels": {
+            "severity": "critical",
+            "service": "asus-router"
+          },
+          "annotations": {
+            "summary": "The SSD reports a health problem ({{ $values.B.Value }} sign(s)): SMART failed, critical warning, spare blocks at the limit or new media errors",
+            "description": "Kingston NV2 in the Lexar USB enclosure holds Entware, Pi-hole, Prometheus and Grafana. Check the Disk Health row, then copy the backups off the router (tools/pull_backups.py) before the disk gets worse. SMART is read every 10 minutes."
+          },
+          "isPaused": false
+        },
+        {
+          "uid": "asus-usb-fs-errors",
+          "title": "USB filesystem errors",
+          "condition": "C",
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "asus-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "max(asus_router_usb_fs_errors)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200
+              }
+            },
+            {
+              "refId": "B",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "B",
+                "type": "reduce",
+                "expression": "A",
+                "reducer": "last",
+                "settings": {
+                  "mode": "dropNN"
+                }
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "B",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [
+                        0
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "noDataState": "OK",
+          "execErrState": "Error",
+          "for": "0s",
+          "labels": {
+            "severity": "critical",
+            "service": "asus-router"
+          },
+          "annotations": {
+            "summary": "The kernel recorded {{ $values.B.Value }} error(s) in the USB disk filesystem (ext4)",
+            "description": "Cause: a USB disconnect while writing, a power loss or a failing disk. The count stays until the next filesystem check (amtm disk check runs e2fsck at boot). Look for 'I/O error' or 'USB disconnect' in the router syslog."
+          },
+          "isPaused": false
+        },
+        {
+          "uid": "asus-ssd-hot",
+          "title": "SSD temperature high",
+          "condition": "C",
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "asus-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "max(asus_router_usb_disk_temperature_celsius)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200
+              }
+            },
+            {
+              "refId": "B",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "B",
+                "type": "reduce",
+                "expression": "A",
+                "reducer": "last",
+                "settings": {
+                  "mode": "dropNN"
+                }
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "B",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [
+                        69
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "noDataState": "OK",
+          "execErrState": "Error",
+          "for": "10m",
+          "labels": {
+            "severity": "warning",
+            "service": "asus-router"
+          },
+          "annotations": {
+            "summary": "SSD at {{ $values.B.Value }} °C for 10 minutes (it throttles at 77 °C, critical 79 °C)",
+            "description": "Normal here is ~51 °C. Give the Lexar enclosure air (do not keep it on top of the router)."
+          },
+          "isPaused": false
+        },
+        {
+          "uid": "asus-wifi-radio-hot",
+          "title": "Wi-Fi radio temperature high",
+          "condition": "C",
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "asus-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "max by (band) (asus_router_wifi_radio_temperature_celsius)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200
+              }
+            },
+            {
+              "refId": "B",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "B",
+                "type": "reduce",
+                "expression": "A",
+                "reducer": "last",
+                "settings": {
+                  "mode": "dropNN"
+                }
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "B",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [
+                        85
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "noDataState": "OK",
+          "execErrState": "Error",
+          "for": "15m",
+          "labels": {
+            "severity": "warning",
+            "service": "asus-router"
+          },
+          "annotations": {
+            "summary": "{{ $labels.band }} radio above 85 °C for 15 minutes",
+            "description": "Usual temperature is about 60 °C."
+          },
+          "isPaused": false
+        },
+        {
+          "uid": "asus-firmware-update",
+          "title": "Router firmware update available",
+          "condition": "C",
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "asus-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "max(asus_router_firmware_update_available)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200
+              }
+            },
+            {
+              "refId": "B",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "B",
+                "type": "reduce",
+                "expression": "A",
+                "reducer": "last",
+                "settings": {
+                  "mode": "dropNN"
+                }
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "B",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [
+                        0
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "noDataState": "OK",
+          "execErrState": "Error",
+          "for": "1h",
+          "labels": {
+            "severity": "info",
+            "service": "asus-router"
+          },
+          "annotations": {
+            "summary": "The router's own check found a newer firmware (see System Monitoring > Firmware)",
+            "description": ""
+          },
+          "isPaused": false
+        },
+        {
+          "uid": "asus-backup-missing",
+          "title": "Nightly backup missing",
+          "condition": "C",
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "asus-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "(time() - max(asus_router_backup_last_success_timestamp_seconds{kind=\"daily\"})) / 3600",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200
+              }
+            },
+            {
+              "refId": "B",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "B",
+                "type": "reduce",
+                "expression": "A",
+                "reducer": "last",
+                "settings": {
+                  "mode": "dropNN"
+                }
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "B",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [
+                        26
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "noDataState": "Alerting",
+          "execErrState": "Error",
+          "for": "30m",
+          "labels": {
+            "severity": "warning",
+            "service": "asus-router"
+          },
+          "annotations": {
+            "summary": "No successful nightly backup for more than 26 hours (see /opt/var/log/asus_backup.log)",
+            "description": ""
+          },
+          "isPaused": false
+        }
+      ]
+    }
+  ]
+}

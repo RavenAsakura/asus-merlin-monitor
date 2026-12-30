@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+tools/console_harness/out/
+# local settings (copy of config.env.example)
+config.env

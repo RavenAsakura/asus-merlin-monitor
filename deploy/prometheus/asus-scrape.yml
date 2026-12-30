@@ -1,0 +1,23 @@
+# Scrape jobs this project needs. deploy/install.sh appends each job that is missing from /opt/etc/prometheus/prometheus.yml
+# (promtool check, backup, SIGHUP, rollback). Indented as entries of scrape_configs:. One blank line between jobs.
+# The relabel rules drop metrics no dashboard or alert uses (about 630 of 4570 node series on an RT-BE92U).
+
+  - job_name: prometheus
+    static_configs:
+      - targets:
+          - 127.0.0.1:9090
+    # keep only what the dashboards use (Prometheus stores ~870 series of its own, 14 are used)
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        action: keep
+        regex: 'prometheus_tsdb_(head_series|lowest_timestamp_seconds|storage_blocks_bytes|wal_storage_size_bytes)|process_.*'
+
+  - job_name: node
+    static_configs:
+      - targets:
+          - 127.0.0.1:9100
+    # drop metrics no dashboard or alert uses; remove this block to keep them
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        action: drop
+        regex: 'go_.*|node_cooling_device_.*|node_(cpu_online|disk_info|exporter_build_info|textfile_mtime_seconds)|node_filesystem_(mount_info|purgeable_bytes)|node_memory_(CmaFree_bytes|CmaTotal_bytes)|node_netstat_(Icmp6_InErrors|Icmp6_InMsgs|Icmp6_OutMsgs|Ip6_InOctets|Ip6_OutOctets|Ip_Forwarding|Udp6_InDatagrams|Udp6_InErrors|Udp6_NoPorts|Udp6_OutDatagrams|Udp6_RcvbufErrors|Udp6_SndbufErrors|UdpLite6_InErrors)|node_network_(address_assign_type|carrier_changes_total|carrier_down_changes_total|carrier_up_changes_total|device_id|dormant|flags|iface_id|iface_link|iface_link_mode|info|name_assign_type|net_dev_group|protocol_type|transmit_queue_length)|node_nf_conntrack_stat_(drop|early_drop|found|ignore|insert|insert_failed|invalid|search_restart)|node_softnet_(backlog_len|cpu_collision_total)|promhttp_.*'

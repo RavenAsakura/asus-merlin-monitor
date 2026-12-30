@@ -1,0 +1,52 @@
+#!/bin/sh
+# DNS over TLS forwarder for Pi-hole (127.0.0.1:5453 -> Cloudflare :853), see /opt/etc/stubby/asus_stubby.yml.
+# Started at boot by rc.unslung before Pi-hole (S65); a cru job restarts it every 5 minutes if it died.
+NAME=asus_stubby
+PIDFILE=/opt/var/run/asus_stubby.pid
+LOG=/opt/var/log/asus_stubby.log
+CONF=/opt/etc/stubby/asus_stubby.yml
+PATH=/bin:/sbin:/usr/bin:/usr/sbin:/opt/bin:/opt/sbin
+
+running() { [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; }
+
+start() {
+    if running; then echo " $NAME: already running"; return 0; fi
+    [ -f "$CONF" ] || { echo " $NAME: $CONF missing"; return 1; }
+    [ -f "$LOG" ] && [ "$(wc -c < "$LOG")" -gt 262144 ] && mv -f "$LOG" "$LOG.1"
+    /usr/sbin/stubby -C "$CONF" >>"$LOG" 2>&1 &
+    echo $! > "$PIDFILE"
+    sleep 1
+    if running; then echo " $NAME: started"; else echo " $NAME: failed to start (see $LOG)"; return 1; fi
+}
+
+stop() {
+    if running; then kill "$(cat "$PIDFILE")" 2>/dev/null; fi
+    rm -f "$PIDFILE"
+    echo " $NAME: stopped"
+}
+
+case "$1" in
+    start)
+        cru d "$NAME" 2>/dev/null
+        cru a "$NAME" "*/5 * * * * /opt/etc/init.d/S60asus_stubby ensure >/dev/null 2>&1"
+        start
+        ;;
+    ensure)
+        running || start
+        ;;
+    stop|kill)
+        cru d "$NAME" 2>/dev/null
+        stop
+        ;;
+    restart)
+        stop
+        "$0" start
+        ;;
+    check)
+        if running; then echo " $NAME: running (pid $(cat "$PIDFILE"))"; else echo " $NAME: not running"; exit 1; fi
+        ;;
+    *)
+        echo "Usage: $0 (start|stop|restart|check|ensure)"
+        exit 1
+        ;;
+esac

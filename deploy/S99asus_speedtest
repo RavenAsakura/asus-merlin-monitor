@@ -1,0 +1,54 @@
+#!/bin/sh
+# LAN-only HTTP trigger for the firmware's Ookla speed test, used by the Grafana sidebar card.
+# Only a small listener stays resident (python -I -S, socket/select/json, ~11 MB); each test runs in a child process
+# that exits when the test ends (see asus_speedtest.py).
+# Started at boot by rc.unslung; a cru job restarts it every 5 minutes if it died.
+NAME=asus_speedtest
+PIDFILE=/opt/var/run/asus_speedtest.pid
+LOG=/opt/var/log/asus_speedtest.log
+CMD="/opt/bin/python3 -I -S /opt/bin/asus_speedtest.py /opt/etc/asus_exporter.conf"
+PATH=/bin:/sbin:/usr/bin:/usr/sbin:/opt/bin:/opt/sbin
+
+running() { [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; }
+
+start() {
+    if running; then echo " $NAME: already running"; return 0; fi
+    # Keep the log small: restart it when it passes 256 KB.
+    [ -f "$LOG" ] && [ "$(wc -c < "$LOG")" -gt 262144 ] && mv -f "$LOG" "$LOG.1"
+    $CMD >>"$LOG" 2>&1 &
+    echo $! > "$PIDFILE"
+    sleep 1
+    if running; then echo " $NAME: started"; else echo " $NAME: failed to start (see $LOG)"; return 1; fi
+}
+
+stop() {
+    if running; then kill "$(cat "$PIDFILE")" 2>/dev/null; fi
+    rm -f "$PIDFILE"
+    echo " $NAME: stopped"
+}
+
+case "$1" in
+    start)
+        cru d "$NAME" 2>/dev/null
+        cru a "$NAME" "*/5 * * * * /opt/etc/init.d/S99asus_speedtest ensure >/dev/null 2>&1"
+        start
+        ;;
+    ensure)
+        running || start
+        ;;
+    stop|kill)
+        cru d "$NAME" 2>/dev/null
+        stop
+        ;;
+    restart)
+        stop
+        "$0" start
+        ;;
+    check)
+        if running; then echo " $NAME: running (pid $(cat "$PIDFILE"))"; else echo " $NAME: not running"; exit 1; fi
+        ;;
+    *)
+        echo "Usage: $0 (start|stop|restart|check|ensure)"
+        exit 1
+        ;;
+esac

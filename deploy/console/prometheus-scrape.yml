@@ -1,0 +1,44 @@
+# Prometheus scrape jobs used ONLY by the Console folder. deploy/deploy_console.sh appends each job that is missing from
+# /opt/etc/prometheus/prometheus.yml (checked with promtool, reloaded with SIGHUP) and --remove takes them out again.
+# Indented as entries of scrape_configs:. Keep one blank line between jobs.
+
+  # 2026-12-17: live WAN activity for the RT-BE92U (console-style) dashboards, like the ASUS web UI.
+  # Only the two eth0 byte counters, every 5 s, renamed to live_network_* so no existing query (node_network_*) sees duplicates.
+  - job_name: node_live
+    scrape_interval: 5s
+    scrape_timeout: 4s
+    params:
+      collect[]: [netdev]
+    static_configs:
+      - targets:
+          - 127.0.0.1:9100
+    metric_relabel_configs:
+      - source_labels: [__name__, device]
+        separator: ';'
+        regex: 'node_network_(receive|transmit)_bytes_total;eth0'
+        action: keep
+      - source_labels: [__name__]
+        regex: 'node_network_(receive|transmit)_bytes_total'
+        target_label: __name__
+        replacement: 'live_network_${1}_bytes_total'
+
+  # 2026-12-30: Console Insights > Traffic Monitor (Real-time), like the ASUS Traffic Monitor page: the interfaces the
+  # firmware groups as Internet (eth0), LAN (br0), Wired (eth1) and Wireless 2.4/5/6 GHz (wlN + SSIDs wlN.x), every 2 s.
+  # Renamed to rt_network_* so no existing query (node_network_*, live_network_*) sees duplicates.
+  - job_name: node_rt
+    scrape_interval: 2s
+    scrape_timeout: 1500ms
+    params:
+      collect[]: [netdev]
+    static_configs:
+      - targets:
+          - 127.0.0.1:9100
+    metric_relabel_configs:
+      - source_labels: [__name__, device]
+        separator: ';'
+        regex: 'node_network_(receive|transmit)_bytes_total;(eth0|eth1|br0|wl[0-2]|wl[0-2][.][0-9])'
+        action: keep
+      - source_labels: [__name__]
+        regex: 'node_network_(receive|transmit)_bytes_total'
+        target_label: __name__
+        replacement: 'rt_network_${1}_bytes_total'

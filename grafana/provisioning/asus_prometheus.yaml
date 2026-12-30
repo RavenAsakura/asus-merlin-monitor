@@ -1,0 +1,13 @@
+# Grafana data source used by every dashboard and alert rule of this project, with a fixed uid so they work on any
+# Grafana. Installed by deploy/install.sh into <provisioning>/datasources/. Prometheus listens on the router only.
+apiVersion: 1
+datasources:
+  - name: ASUS Prometheus
+    uid: asus-prometheus
+    type: prometheus
+    access: proxy
+    url: http://127.0.0.1:9090
+    isDefault: false
+    editable: false
+    jsonData:
+      timeInterval: 1m

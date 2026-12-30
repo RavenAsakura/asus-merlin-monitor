@@ -1,0 +1,63 @@
+#!/bin/sh
+# Registers the asus_exporter.py job in the firmware crond via cru.
+# Entware's cron daemon does not execute jobs on this router (verified), while
+# the firmware BusyBox crond (cru) does. cru entries live in RAM, so this init
+# script (on USB, run at boot by rc.unslung) re-adds the entry on every boot.
+JOB_ID=asus_exporter
+# Run as a module (-m) so Python loads the compiled copy in /opt/bin/__pycache__: running the .py file directly
+# compiled all of it again every minute (0.25 s of CPU per run, measured 2026-12-11).
+CMD="cd /opt/bin && /opt/bin/python3 -m asus_exporter >/dev/null 2>&1"
+# Daily copytruncate rotation of the Pi-hole query log (7 compressed days kept),
+# only while Pi-hole is installed.
+ROT_ID=asus_pihole_logrotate
+ROT_CMD="/bin/sh /opt/bin/asus_pihole_logrotate.sh >>/opt/var/log/asus_pihole_logrotate.log 2>&1"
+# Nightly backup to the USB disk at 00:00 (Sundays also the weekly Entware image), see asus_backup.sh.
+BK_ID=asus_backup
+BK_CMD="/bin/sh /opt/bin/asus_backup.sh >>/opt/var/log/asus_backup.log 2>&1"
+# Daily Entware update check at 04:40 (lists updates only, installs nothing), see asus_entware_check.sh.
+EW_ID=asus_entware_check
+EW_CMD="/bin/sh /opt/bin/asus_entware_check.sh >/dev/null 2>&1"
+# Daily Pi-hole block list update, 03:30 (the HaGeZi threat feed changes constantly; Pi-hole's own cron.d entries never run here), see asus_pihole_gravity.sh.
+GR_ID=asus_pihole_gravity
+GR_CMD="/bin/sh /opt/bin/asus_pihole_gravity.sh >/dev/null 2>&1"
+PATH=/bin:/sbin:/usr/bin:/usr/sbin:/opt/bin:/opt/sbin
+# Let the kernel use the USB swap file (amtm, /tmp/mnt/asus/myswap.swp) for memory that is rarely used.
+# The firmware leaves swappiness at 0: the swap was never used and, with ~90 MB free, the kernel kept dropping and
+# re-reading program pages from the USB disk (2026-12-11: Grafana 89, Prometheus 43, node_exporter 37 major
+# faults/s, load up to 17). With 10: ~40 MB went to swap, faults fell to 12 / 6 / ~0 per second, load ~1.
+# Undo: echo 0 > /proc/sys/vm/swappiness (and set SWAPPINESS= below).
+SWAPPINESS=10
+
+case "$1" in
+    start|restart|reconfigure)
+        [ -n "$SWAPPINESS" ] && [ -w /proc/sys/vm/swappiness ] && echo "$SWAPPINESS" > /proc/sys/vm/swappiness
+        cru d "$JOB_ID" 2>/dev/null
+        cru a "$JOB_ID" "* * * * * $CMD"
+        cru d "$ROT_ID" 2>/dev/null
+        if [ -f /opt/bin/asus_pihole_logrotate.sh ] && [ -d /opt/var/log/pihole ]; then
+            cru a "$ROT_ID" "17 3 * * * $ROT_CMD"
+        fi
+        cru d "$BK_ID" 2>/dev/null
+        [ -f /opt/bin/asus_backup.sh ] && cru a "$BK_ID" "0 0 * * * $BK_CMD"
+        cru d "$EW_ID" 2>/dev/null
+        [ -f /opt/bin/asus_entware_check.sh ] && cru a "$EW_ID" "40 4 * * * $EW_CMD"
+        cru d "$GR_ID" 2>/dev/null
+        [ -f /opt/bin/asus_pihole_gravity.sh ] && [ -f /opt/bin/pihole ] && cru a "$GR_ID" "30 3 * * * $GR_CMD"
+        echo " asus_exporter: cru job registered"
+        ;;
+    stop|kill)
+        cru d "$JOB_ID" 2>/dev/null
+        cru d "$ROT_ID" 2>/dev/null
+        cru d "$BK_ID" 2>/dev/null
+        cru d "$EW_ID" 2>/dev/null
+        cru d "$GR_ID" 2>/dev/null
+        echo " asus_exporter: cru jobs removed"
+        ;;
+    check)
+        if cru l | grep -q "#$JOB_ID#"; then echo " asus_exporter: registered"; else echo " asus_exporter: not registered"; exit 1; fi
+        ;;
+    *)
+        echo "Usage: $0 (start|stop|restart|check)"
+        exit 1
+        ;;
+esac
