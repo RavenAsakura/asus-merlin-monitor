@@ -75,14 +75,21 @@ el router, genera los dashboards, ejecuta las pruebas, copia el proyecto al rout
 3. Comprueba desde el equipo: `ssh admin@192.168.50.1 nvram get productid` (con el usuario, la dirección y el puerto SSH
    de tu router).
 
-### 2. Unidad USB y Entware
+### 2. Unidad USB, Entware y swap
 
-Entware necesita una unidad USB con sistema de archivos ext2, ext3 o ext4. Se recomienda un SSD: Prometheus guarda 180
-días de historial (con un tope de 10 GB) y escribe cada pocos segundos.
+Usa **una sola** unidad USB, formateada en ext4 y **con la etiqueta `asus`**. El router monta cada unidad en
+`/tmp/mnt/<etiqueta>`, y los dashboards, el backup y los scripts de apagado esperan `/tmp/mnt/asus`. Se recomienda un
+SSD: Prometheus guarda 180 días de historial (con un tope de 10 GB) y escribe cada pocos segundos.
 
 1. Conecta la unidad y abre la consola SSH del router.
-2. Ejecuta `amtm`. Si la unidad todavía no es ext4, la opción `fd` la formatea (borra la unidad).
+2. Ejecuta `amtm`. La opción `fd` formatea la unidad (la borra) y pide una etiqueta: escribe `asus`.
+   Si la unidad ya tiene Entware y quieres conservarlo, cambia solo la etiqueta:
+   `tune2fs -L asus /dev/sda1` (usa tu partición) y reinicia. amtm vuelve a enlazar `/opt` a la unidad al montarla.
 3. En `amtm`, la opción `ep` instala Entware en la unidad.
+4. En `amtm`, la opción `sw` crea un archivo de swap en la unidad (`myswap.swp`, de 2 GB en el router de desarrollo).
+   Créalo: con Grafana, Prometheus y el colector en marcha, el router usa el swap para la memoria que casi no se usa.
+5. Comprueba: `ls /tmp/mnt` muestra `asus`, `readlink /tmp/opt` muestra `/tmp/mnt/asus/entware` y `cat /proc/swaps`
+   muestra `/tmp/mnt/asus/myswap.swp`.
 
 Detalles: [Entware](https://github.com/RMerl/asuswrt-merlin.ng/wiki/Entware) en la wiki de Asuswrt-Merlin.
 
@@ -142,7 +149,11 @@ vuelta atrás si un servicio no vuelve a arrancar:
 
 ### 6. Abrir Grafana
 
-`https://<dirección del router>:3000`. El navegador advierte sobre el certificado autofirmado del router. Para quitar la
+`https://<dirección del router>:3000`. Primer acceso: usuario `admin`, contraseña `admin` (los valores por defecto de
+Grafana, que el paquete de Entware no cambia). Después Grafana pide una contraseña nueva: elige una segura, porque
+Grafana muestra todos los equipos y su tráfico.
+
+El navegador advierte sobre el certificado autofirmado del router. Para quitar la
 advertencia, `tools/make_grafana_cert.sh` crea en el equipo una CA privada que solo puede firmar para tu subred LAN y el
 nombre del router (ambos leídos del router), instala en el router un certificado firmado por ella e indica qué archivo
 de CA importar en el navegador. Después vuelve a desplegar para que Grafana lo cargue.
@@ -260,11 +271,17 @@ rápidos de Prometheus (`node_live` cada 5 s, `node_rt` cada 2 s) para las gráf
 
 Proyecto personal funcional, publicado como referencia. Límites conocidos:
 
+- **Se espera una sola unidad USB con la etiqueta `asus`** (montada en `/tmp/mnt/asus`, primer disco USB `sda`): ver
+  el [paso 2](#2-unidad-usb-entware-y-swap).
 - **Probado en un solo router** (RT-BE92U). Los nombres de interfaces (WAN `eth0`, LAN `eth1`, radios `wl0`..`wl2`,
   `br0`, bridge de invitados `br57`), la distribución de puertos y las bandas de radio corresponden a ese modelo.
 - **Todavía no se probó una instalación desde cero con este repositorio**: el instalador se desarrolló en un router que
   ya tenía el stack.
 - **Memoria**: en el RT-BE92U (1 GB de RAM) el router queda cerca de 74% de memoria usada con todo el stack.
+- **Estimación de vida útil del SSD**: las cifras de "vida nominal" de las páginas de almacenamiento usan la del disco
+  de desarrollo (Kingston NV2 500 GB, 160 TB escritos: `SSD_TBW` y `SSD_TBW_NOTE` en `tools/build_sections.py`). Con otro disco, pon
+  ahí el TBW nominal de tu disco (de su hoja de datos) y vuelve a desplegar, o guíate por el contador de desgaste del
+  propio disco (SMART "Percentage Used"), que muestran las mismas páginas.
 - **Los comentarios y parte de la documentación** están en parte en español.
 
 ## Licencia

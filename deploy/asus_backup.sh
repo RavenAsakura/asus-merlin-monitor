@@ -40,6 +40,16 @@ done
 
 log() { echo "$(date '+%Y-%m-%d %H:%M:%S') [backup] $*"; }
 
+# Write only to a mounted USB drive: /tmp is RAM on the router, so a missing drive or one with another label (not
+# mounted at /tmp/mnt/asus) stops the backup instead of filling the memory.
+PARENT=$(dirname "$DEST")
+USB_MNT=$(awk -v p="$PARENT" '$1 ~ "^/dev/" && $2 ~ "^/tmp/mnt/" && (p == $2 || index(p, $2 "/") == 1) { print $2; exit }' \
+    "${ASUS_BACKUP_MOUNTS:-/proc/mounts}")
+if [ -z "$USB_MNT" ] || [ ! -d "$PARENT" ]; then
+    log "ERROR: $PARENT is not on a mounted USB drive (the drive labelled asus, at /tmp/mnt/asus); nothing written"
+    exit 1
+fi
+
 # Lowest CPU and disk priority (inherited by tar/gzip/sqlite3): the weekly image takes ~10 minutes and must not
 # slow down DNS, Wi-Fi or the monitoring while it runs.
 renice 19 -p $$ >/dev/null 2>&1

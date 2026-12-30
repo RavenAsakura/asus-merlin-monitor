@@ -75,14 +75,21 @@ checks the router, builds the dashboards, runs the tests, copies the project to 
 3. Check from the workstation: `ssh admin@192.168.50.1 nvram get productid` (with your router's user, address and
    SSH port).
 
-### 2. USB drive and Entware
+### 2. USB drive, Entware and swap
 
-Entware needs a USB drive with an ext2, ext3 or ext4 file system. An SSD is recommended: Prometheus keeps 180 days of
-history (capped at 10 GB) and writes every few seconds.
+Use **one** USB drive, formatted as ext4 and **labelled `asus`**. The router mounts each drive at `/tmp/mnt/<label>`,
+and the dashboards, the backup and the shutdown scripts expect `/tmp/mnt/asus`. An SSD is recommended: Prometheus
+keeps 180 days of history (capped at 10 GB) and writes every few seconds.
 
 1. Plug in the drive and open the router's SSH console.
-2. Run `amtm`. If the drive is not ext4 yet, option `fd` formats it (this erases the drive).
+2. Run `amtm`. Option `fd` formats the drive (this erases it) and asks for a label: type `asus`.
+   If the drive already holds Entware and you want to keep it, rename only the label instead:
+   `tune2fs -L asus /dev/sda1` (use your partition), then reboot. amtm links `/opt` to the drive again when it mounts.
 3. In `amtm`, option `ep` installs Entware on the drive.
+4. In `amtm`, option `sw` creates a swap file on the drive (`myswap.swp`, 2 GB on the development router). Create it:
+   with Grafana, Prometheus and the collector running, the router uses the swap for memory that is rarely used.
+5. Check: `ls /tmp/mnt` lists `asus`, `readlink /tmp/opt` prints `/tmp/mnt/asus/entware` and `cat /proc/swaps` lists
+   `/tmp/mnt/asus/myswap.swp`.
 
 Details: [Entware](https://github.com/RMerl/asuswrt-merlin.ng/wiki/Entware) in the Asuswrt-Merlin wiki.
 
@@ -142,7 +149,11 @@ rollback when a service does not come back:
 
 ### 6. Open Grafana
 
-`https://<router address>:3000`. The browser warns about the router's self-signed certificate. To remove the warning,
+`https://<router address>:3000`. First login: user `admin`, password `admin` (Grafana's defaults, unchanged by the
+Entware package). Grafana then asks for a new password: choose a strong one, since Grafana shows every device and its
+traffic.
+
+The browser warns about the router's self-signed certificate. To remove the warning,
 `tools/make_grafana_cert.sh` creates a private CA on the workstation that can only sign for your LAN subnet and the
 router's host name (both read from the router), installs a certificate signed by it on the router and tells you which
 CA file to import in the browser. Deploy again afterwards so Grafana loads it.
@@ -256,11 +267,17 @@ fast Prometheus jobs (`node_live` every 5 s, `node_rt` every 2 s) for the real-t
 
 A working personal project, published as a reference. Known limits:
 
+- **One USB drive labelled `asus`** (mounted at `/tmp/mnt/asus`, first USB disk `sda`) is expected: see
+  [step 2](#2-usb-drive-entware-and-swap).
 - **Tested on one router only** (RT-BE92U). Interface names (WAN `eth0`, LAN `eth1`, radios `wl0`..`wl2`, `br0`, guest
   bridge `br57`), the port layout and the radio bands follow that model.
 - **A fresh installation from this repository has not been tested end to end yet**: the installer was developed on a
   router that already had the stack.
 - **Memory**: on the RT-BE92U (1 GB RAM) the router runs at about 74% memory used with the whole stack.
+- **SSD lifespan estimate**: the "rated life" figures of the storage pages use the development drive's rating
+  (Kingston NV2 500 GB, 160 TB written: `SSD_TBW` and `SSD_TBW_NOTE` in `tools/build_sections.py`). With another drive, set your drive's
+  rated TBW (from its datasheet) there and deploy again, or rely on the drive's own wear counter (SMART "Percentage
+  Used"), which the same pages show.
 - **Comments and some documentation** are partly in Spanish.
 
 ## License
