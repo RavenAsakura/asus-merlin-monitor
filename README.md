@@ -265,4 +265,12 @@ A working personal project, published as a reference. Known limits:
 
 ## License
 
-Not chosen yet.
+Copyright (C) 2026 [RavenAsakura](https://github.com/RavenAsakura)
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+License as published by the Free Software Foundation, version 3 of the License, or (at your option) any later version.
+It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See [LICENSE](LICENSE) for the full text.
+
+In short: you may use, study, change and share it. If you distribute it or a modified version, you must keep this
+copyright notice and publish the source code under the same license.
